@@ -46,6 +46,9 @@ div.o{padding:12px;white-space:pre-wrap}
 dialog{background:var(--den);color:#fff;border:2px solid var(--hong);border-radius:18px;width:min(340px,92vw);margin:auto}
 dialog input,dialog textarea,dialog button{margin-top:8px}
 @media(max-width:480px){div.o{font-size:13px}}
+@media (min-aspect-ratio:1/1){.nen{max-width:none}}
+.thanh a{background:var(--den);color:#fff;border:2px solid var(--hong);border-radius:99px;padding:6px 14px;text-decoration:none}
+div.av{display:grid;place-items:center;font-size:24px}
 </style>
 </head>
 <body>
@@ -75,7 +78,7 @@ if (CAU_HINH.apiKey) {
 function loi(e){ alert("Có lỗi: " + e.message); }
 const laAdmin = () => user && user.uid === ADMIN_UID;
 const tenDN = () => user.email.split("@")[0];
-const anh = c => `<img class="av" src="${esc(c.anh)}" alt="${esc(c.ten)}">`;
+const anh = c => c.anh ? `<img class="av" src="${esc(c.anh)}" alt="${esc(c.ten)}">` : `<div class="av">🐚</div>`;
 const thanh = trai => `<div class="thanh">${trai}<span>${
   laAdmin() ? '<button data-viec="them">Thêm char</button> ' : ''}${
   user ? `${esc(tenDN())} <button data-viec="thoat">Thoát</button>` : '<button data-viec="dn">Đăng nhập / Tạo tài khoản</button>'}</span></div>`;
