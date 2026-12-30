@@ -4,23 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seavis</title>
-<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Be+Vietnam+Pro:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--den:#0e0c0d;--hong:#f2a9c4}
 *{box-sizing:border-box;margin:0}
-body{background:var(--den);color:#fff;font:500 15px/1.5 Quicksand,sans-serif;min-height:100vh}
+body{background:var(--den);color:#fff;font:400 15px/1.6 "Be Vietnam Pro",sans-serif;min-height:100vh}
 a{color:inherit}
 button,input,textarea{font:inherit;border-radius:12px;border:2px solid var(--hong);padding:8px 14px}
 button,.nut{background:var(--hong);color:var(--den);font-weight:700;cursor:pointer;border-radius:99px;text-decoration:none;padding:8px 16px;display:inline-block}
 button:disabled{opacity:.5;cursor:default}
 input,textarea{width:100%;background:#fff;color:var(--den)}
-.ten{font-family:"Matura MT Script Capitals",Matura,"Berkshire Swash",cursive;font-weight:400}
-.nen{position:fixed;inset:0;z-index:-1;background-size:100% 100%}
-#mo{height:100vh;background:url(nen1.jpg) right center/auto 100% no-repeat}
-#mo h1{position:absolute;left:7%;top:40%;font-size:clamp(56px,13vw,150px);text-shadow:0 0 12px #000}
-#mo nav{position:absolute;right:24px;bottom:32px;text-align:right;font-size:22px;text-shadow:0 0 6px #000,0 0 6px #000}
-#mo nav a{display:block;text-decoration:none}
-.thanh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 7vw}
+.ten{font-family:"Dancing Script",cursive;font-weight:700}
+.nen{position:fixed;inset:0;margin:auto;max-width:760px;z-index:-1;border-style:solid}
+.so{border-width:45px 16px;border-image:url(nen2.jpg) 45 16 fill round}
+.chitiet{border-width:110px 80px 105px 10px;border-image:url(nen3.jpg) 250 180 230 20 fill round}
+#mo{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:16px;overflow:hidden}
+.san{position:relative;width:min(94vw,72vh,620px);aspect-ratio:1;container-type:inline-size}
+.san>*{position:absolute}
+.vong{left:8%;top:10%;width:74%;height:74%;border-radius:50%;background:var(--hong);-webkit-mask:radial-gradient(closest-side,#0000 52%,#000 53%);mask:radial-gradient(closest-side,#0000 52%,#000 53%)}
+.cua{left:33%;top:33%;width:65%;height:28%;border-radius:12cqw;background:#000;border:3px solid var(--hong);box-shadow:0 0 0 6px #000,0 0 30px #f2a9c466;display:grid;place-items:center}
+.cua h1{font-size:15cqw;line-height:1.2}
+.cham{border-radius:50%;background:var(--hong);width:11%;height:11%}
+.nhan{background:#fbdbe7;color:var(--den);padding:0 2cqw;font-size:max(11px,3cqw);font-weight:700;white-space:nowrap}
+#mo nav{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#mo nav a{min-width:150px;text-align:center;padding:11px 20px}
+.thanh{max-width:720px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 7vw}
 .khung{max-width:720px;margin:auto;padding:40px 8vw 90px}
 .top{display:flex;justify-content:center;align-items:flex-end;gap:10px;min-height:30vh;text-align:center}
 .top a{flex:1;background:var(--den);border:2px solid var(--hong);border-radius:16px;padding:10px;text-decoration:none;min-width:0}
@@ -81,7 +89,7 @@ function ve(){
     if (!c) { $("#app").innerHTML = thanh('<a href="#list">‹ Quay lại</a>') + '<p class="giua">Đang tìm char…</p>'; return; }
     nghe(id);
     const link = /^https:\/\//.test(c.link) ? c.link : "#";
-    $("#app").innerHTML = `<div class="nen" style="background-image:url(nen3.jpg)"></div>${thanh('<a href="#list">‹ Quay lại</a>')}
+    $("#app").innerHTML = `<div class="nen chitiet"></div>${thanh('<a href="#list">‹ Quay lại</a>')}
     <div class="khung"><h2 class="ten giua">${esc(c.ten)}</h2>
     <div class="doi"><div class="o" style="padding:0">${anh(c)}</div><div class="o">${esc(c.plot)}</div></div>
     <p class="giua"><a class="nut" href="${esc(link)}" target="_blank" rel="noopener">Vào chơi</a> <button data-viec="tat">Tạt nước 💦 ${Number(c.count)||0}</button></p>
@@ -89,12 +97,17 @@ function ve(){
     ${binhLuan.map(b => `<div class="bl">${user && (user.uid === b.uid || laAdmin()) ? `<button data-viec="xoabl" data-id="${b.id}">Xóa</button>` : ""}<b>${esc(b.name)}</b><br>${esc(b.text)}</div>`).join("")}
     ${laAdmin() ? '<p class="giua"><button data-viec="sua">Sửa char</button> <button data-viec="xoa">Xóa char</button></p>' : ""}</div>`;
   } else if (trang === "list") {
-    $("#app").innerHTML = `<div class="nen" style="background-image:url(nen2.jpg)"></div>${thanh('<a href="#">‹ Seavis</a>')}
+    $("#app").innerHTML = `<div class="nen so"></div>${thanh('<a href="#">‹ Seavis</a>')}
     <div class="khung" style="color:var(--den)"><h2 class="ten giua">Top được yêu thích</h2>
     <div class="top">${xep.slice(0,3).map((c,i) => `<a href="#char-${c.id}" style="color:#fff">${anh(c)}<b>Top ${i+1}</b><br>${esc(c.ten)}<br>💦 ${Number(c.count)||0}</a>`).join("")}</div>
     <h2 class="ten giua">Vỏ sò</h2>${chars.map(c => `<a class="hang" href="#char-${c.id}">${anh(c)}<b>${esc(c.ten)}</b></a>`).join("")}</div>`;
   } else {
-    $("#app").innerHTML = `<section id="mo"><h1 class="ten">Seavis</h1><nav><a href="#list">Nhặt vỏ sò &gt;</a><a href="#" data-viec="donate">Donate &gt;</a></nav></section>`;
+    $("#app").innerHTML = `<section id="mo"><div class="san">
+    <div class="vong"></div><div class="cua"><h1 class="ten">Seavis</h1></div>
+    <div class="cham" style="left:5%;top:9%"></div><div class="cham" style="right:6%;top:4%;background:#fff"></div><div class="cham" style="right:17%;bottom:11%;width:5%;height:5%"></div>
+    <span class="nhan" style="left:36%;top:2%">tiếng sóng gọi</span><span class="nhan" style="right:3%;top:25%">ghé biển một chút</span>
+    <span class="nhan" style="left:1%;top:47%">vỏ sò nhỏ</span><span class="nhan" style="left:48%;bottom:13%">đợi người nhặt</span></div>
+    <nav><a class="nut" href="#list">Nhặt vỏ sò &gt;</a><a class="nut" href="#" data-viec="donate">Donate &gt;</a></nav></section>`;
   }
 }
 
@@ -113,7 +126,7 @@ function formChar(c = {}){
 
 const viec = {
   dong(){ $("#hop").close(); },
-  donate(){ mo('<p>Thêm mã QR hoặc số tài khoản của bạn ở đây.</p>'); },
+  donate(){ mo('<img src="donate.jpg" alt="Mã QR donate Seavis" style="display:block;max-width:100%;max-height:70vh;margin:auto">'); },
   dn(){ mo('<input id="u" placeholder="Tên đăng nhập (a-z, 0-9, _)"><input id="p" type="password" placeholder="Mật khẩu (từ 6 ký tự)"><button data-viec="vao">Đăng nhập</button> <button data-viec="tao">Tạo tài khoản</button> '); },
   async vao(el, moi){
     const u = $("#u").value.trim().toLowerCase();
