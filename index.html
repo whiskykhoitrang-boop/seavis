@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seavis</title>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--den:#0e0c0d;--hong:#f2a9c4}
+*{box-sizing:border-box;margin:0}
+body{background:var(--den);color:#fff;font:500 15px/1.5 Quicksand,sans-serif;min-height:100vh}
+a{color:inherit}
+button,input,textarea{font:inherit;border-radius:12px;border:2px solid var(--hong);padding:8px 14px}
+button,.nut{background:var(--hong);color:var(--den);font-weight:700;cursor:pointer;border-radius:99px;text-decoration:none;padding:8px 16px;display:inline-block}
+button:disabled{opacity:.5;cursor:default}
+input,textarea{width:100%;background:#fff;color:var(--den)}
+.ten{font-family:"Matura MT Script Capitals",Matura,"Berkshire Swash",cursive;font-weight:400}
+.nen{position:fixed;inset:0;z-index:-1;background-size:100% 100%}
+#mo{height:100vh;background:url(nen1.jpg) right center/auto 100% no-repeat}
+#mo h1{position:absolute;left:7%;top:40%;font-size:clamp(56px,13vw,150px);text-shadow:0 0 12px #000}
+#mo nav{position:absolute;right:24px;bottom:32px;text-align:right;font-size:22px;text-shadow:0 0 6px #000,0 0 6px #000}
+#mo nav a{display:block;text-decoration:none}
+.thanh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 7vw}
+.khung{max-width:720px;margin:auto;padding:40px 8vw 90px}
+.top{display:flex;justify-content:center;align-items:flex-end;gap:10px;min-height:30vh;text-align:center}
+.top a{flex:1;background:var(--den);border:2px solid var(--hong);border-radius:16px;padding:10px;text-decoration:none;min-width:0}
+.top a:first-child{order:2;padding-bottom:32px}.top a:nth-child(2){order:1}.top a:nth-child(3){order:3}
+img.av{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#333}
+.hang{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed #b98a9c;text-decoration:none;color:var(--den)}
+.hang img.av{width:56px}
+.doi{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.o{aspect-ratio:1;border-radius:22px;border:2px solid var(--hong);background:#000;overflow:auto}
+div.o{padding:12px;white-space:pre-wrap}
+.o img{width:100%;height:100%;object-fit:cover}
+.giua{text-align:center;margin:20px 0}
+.bl{background:#000c;border-radius:12px;padding:10px 14px;margin-top:8px;overflow-wrap:anywhere}
+.bl button{float:right;padding:0 8px}
+dialog{background:var(--den);color:#fff;border:2px solid var(--hong);border-radius:18px;width:min(340px,92vw);margin:auto}
+dialog input,dialog textarea,dialog button{margin-top:8px}
+@media(max-width:480px){div.o{font-size:13px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="hop"></dialog>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY ===== */
+const CAU_HINH = { apiKey:"", authDomain:"", projectId:"", appId:"" };
+const ADMIN_UID = ""; // User UID tài khoản của bạn
+/* ================================================= */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let chars = [{id:"mau", ten:"Úc Hoạn Kiêu", anh:"", plot:"Plot của char sẽ hiện ở đây.", link:"https://aistudio.google.com", count:0}];
+let user = null, db = null, auth = null, binhLuan = [], ngungNghe = null, dangXem = "";
+
+if (CAU_HINH.apiKey) {
+  firebase.initializeApp(CAU_HINH);
+  auth = firebase.auth(); db = firebase.firestore();
+  chars = [];
+  auth.onAuthStateChanged(u => { user = u; ve(); });
+  db.collection("chars").onSnapshot(s => { chars = s.docs.map(d => ({id:d.id, ...d.data()})); ve(); }, loi);
+}
+function loi(e){ alert("Có lỗi: " + e.message); }
+const laAdmin = () => user && user.uid === ADMIN_UID;
+const tenDN = () => user.email.split("@")[0];
+const anh = c => `<img class="av" src="${esc(c.anh)}" alt="${esc(c.ten)}">`;
+const thanh = trai => `<div class="thanh">${trai}<span>${
+  laAdmin() ? '<button data-viec="them">Thêm char</button> ' : ''}${
+  user ? `${esc(tenDN())} <button data-viec="thoat">Thoát</button>` : '<button data-viec="dn">Đăng nhập / Tạo tài khoản</button>'}</span></div>`;
+
+function ve(){
+  const [trang, id] = location.hash.slice(1).split("-");
+  const xep = [...chars].sort((a,b) => (b.count||0) - (a.count||0));
+  const nhap = $("#chu")?.value || "";
+  if (trang === "char") {
+    const c = chars.find(x => x.id === id);
+    if (!c) { $("#app").innerHTML = thanh('<a href="#list">‹ Quay lại</a>') + '<p class="giua">Đang tìm char…</p>'; return; }
+    nghe(id);
+    const link = /^https:\/\//.test(c.link) ? c.link : "#";
+    $("#app").innerHTML = `<div class="nen" style="background-image:url(nen3.jpg)"></div>${thanh('<a href="#list">‹ Quay lại</a>')}
+    <div class="khung"><h2 class="ten giua">${esc(c.ten)}</h2>
+    <div class="doi"><div class="o" style="padding:0">${anh(c)}</div><div class="o">${esc(c.plot)}</div></div>
+    <p class="giua"><a class="nut" href="${esc(link)}" target="_blank" rel="noopener">Vào chơi</a> <button data-viec="tat">Tạt nước 💦 ${Number(c.count)||0}</button></p>
+    <h3>Bình luận</h3><textarea id="chu" maxlength="500" placeholder="Nhận xét về char…">${esc(nhap)}</textarea><button data-viec="gui">Gửi</button>
+    ${binhLuan.map(b => `<div class="bl">${user && (user.uid === b.uid || laAdmin()) ? `<button data-viec="xoabl" data-id="${b.id}">Xóa</button>` : ""}<b>${esc(b.name)}</b><br>${esc(b.text)}</div>`).join("")}
+    ${laAdmin() ? '<p class="giua"><button data-viec="sua">Sửa char</button> <button data-viec="xoa">Xóa char</button></p>' : ""}</div>`;
+  } else if (trang === "list") {
+    $("#app").innerHTML = `<div class="nen" style="background-image:url(nen2.jpg)"></div>${thanh('<a href="#">‹ Seavis</a>')}
+    <div class="khung" style="color:var(--den)"><h2 class="ten giua">Top được yêu thích</h2>
+    <div class="top">${xep.slice(0,3).map((c,i) => `<a href="#char-${c.id}" style="color:#fff">${anh(c)}<b>Top ${i+1}</b><br>${esc(c.ten)}<br>💦 ${Number(c.count)||0}</a>`).join("")}</div>
+    <h2 class="ten giua">Vỏ sò</h2>${chars.map(c => `<a class="hang" href="#char-${c.id}">${anh(c)}<b>${esc(c.ten)}</b></a>`).join("")}</div>`;
+  } else {
+    $("#app").innerHTML = `<section id="mo"><h1 class="ten">Seavis</h1><nav><a href="#list">Nhặt vỏ sò &gt;</a><a href="#" data-viec="donate">Donate &gt;</a></nav></section>`;
+  }
+}
+
+function nghe(id){
+  if (!db || dangXem === id) return;
+  ngungNghe?.(); dangXem = id; binhLuan = [];
+  ngungNghe = db.collection(`chars/${id}/comments`).orderBy("at","desc").limit(100)
+    .onSnapshot(s => { binhLuan = s.docs.map(d => ({id:d.id, ...d.data()})); ve(); }, loi);
+}
+function mo(html){ $("#hop").innerHTML = html + '<button data-viec="dong">Đóng</button>'; $("#hop").showModal(); }
+function formChar(c = {}){
+  mo(`<input id="f_ten" placeholder="Tên char" value="${esc(c.ten)}"><input id="f_anh" placeholder="Ảnh: anh1.jpg hoặc link" value="${esc(c.anh)}">
+  <textarea id="f_plot" rows="6" placeholder="Plot">${esc(c.plot)}</textarea><input id="f_link" placeholder="Link AI Studio (https://)" value="${esc(c.link)}">
+  <button data-viec="luu" data-id="${esc(c.id)}">Lưu</button> `);
+}
+
+const viec = {
+  dong(){ $("#hop").close(); },
+  donate(){ mo('<p>Thêm mã QR hoặc số tài khoản của bạn ở đây.</p>'); },
+  dn(){ mo('<input id="u" placeholder="Tên đăng nhập (a-z, 0-9, _)"><input id="p" type="password" placeholder="Mật khẩu (từ 6 ký tự)"><button data-viec="vao">Đăng nhập</button> <button data-viec="tao">Tạo tài khoản</button> '); },
+  async vao(el, moi){
+    const u = $("#u").value.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(u)) return alert("Tên đăng nhập gồm 3–20 ký tự: a-z, 0-9, _");
+    const email = u + "@seavis.example", p = $("#p").value;
+    try { await (moi ? auth.createUserWithEmailAndPassword(email,p) : auth.signInWithEmailAndPassword(email,p)); $("#hop").close(); }
+    catch(e){ alert(moi ? "Không tạo được: tên đã có người dùng hoặc mật khẩu quá ngắn." : "Sai tên đăng nhập hoặc mật khẩu."); }
+  },
+  tao(el){ return viec.vao(el, true); },
+  thoat(){ auth.signOut(); },
+  async tat(el, _, id){
+    const lo = db.batch(), bay = firebase.firestore.FieldValue;
+    lo.set(db.doc(`votes/${user.uid}`), {char:id, at:bay.serverTimestamp()});
+    lo.update(db.doc(`chars/${id}`), {count:bay.increment(1)});
+    try { await lo.commit(); alert("Đã tạt nước! 💦"); }
+    catch(e){ alert(e.code === "permission-denied" ? "Hôm nay bạn tạt rồi, mai quay lại nha." : e.message); }
+  },
+  async gui(el, _, id){
+    const text = $("#chu").value.trim();
+    if (!text) return;
+    $("#chu").value = "";
+    await db.collection(`chars/${id}/comments`).add({uid:user.uid, name:tenDN(), text, at:firebase.firestore.FieldValue.serverTimestamp()});
+  },
+  xoabl(el, _, id){ return db.doc(`chars/${id}/comments/${el.dataset.id}`).delete(); },
+  them(){ formChar(); },
+  sua(el, _, id){ formChar(chars.find(c => c.id === id)); },
+  async xoa(el, _, id){ if (confirm("Xóa char này?")) { await db.doc(`chars/${id}`).delete(); location.hash = "list"; } },
+  async luu(el){
+    const d = Object.fromEntries(["ten","anh","plot","link"].map(k => [k, $("#f_"+k).value.trim()]));
+    if (!d.ten) return alert("Nhập tên char nhé.");
+    if (el.dataset.id) await db.doc(`chars/${el.dataset.id}`).update(d);
+    else await db.collection("chars").add({...d, count:0});
+    $("#hop").close();
+  }
+};
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-viec]");
+  if (!el) return;
+  e.preventDefault();
+  const v = el.dataset.viec;
+  if (!["dong","donate"].includes(v) && !db) return alert("Cần gắn Firebase trước (xem file hướng dẫn).");
+  if (["tat","gui"].includes(v) && !user) return viec.dn();
+  try { await viec[v](el, false, location.hash.split("-")[1]); } catch(err) { loi(err); }
+});
+addEventListener("hashchange", () => { $("#hop").close(); ve(); scrollTo(0,0); });
+ve();
+</script>
+</body>
+</html>
